@@ -1,0 +1,14 @@
+services:
+  sigpass:
+    build: .
+    container_name: sysruna-sigpass
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8797:8797"
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

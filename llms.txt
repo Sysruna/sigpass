@@ -1,0 +1,8 @@
+# sigpass
+
+> Open agent identity, Poppy 1.0 pairwise unlinkable session, A2A v1.0.1 JWS Agent Card signer/verifier, and MCP 2026-07-28 OAuth 2.1 delegation bridge.
+
+- [README.md](https://github.com/Sysruna/sigpass/blob/main/README.md)
+- [manifest/sysruna-service.json](https://github.com/Sysruna/sigpass/blob/main/manifest/sysruna-service.json)
+- [schemas/contracts/contracts.lock.json](https://github.com/Sysruna/sigpass/blob/main/schemas/contracts/contracts.lock.json)
+- Homepage: https://www.sysruna.com
