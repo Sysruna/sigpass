@@ -1,7 +1,7 @@
 {
   "name": "sigpass",
-  "service_urn": "urn:x-sysruna:adapter:sysruna/sigpass@0.2.2",
-  "version": "0.2.2",
+  "service_urn": "urn:x-sysruna:adapter:sysruna/sigpass@0.3.0",
+  "version": "0.3.0",
   "contracts_version": "0.2.2",
   "mcp_protocol_version": "2026-07-28",
   "status": "public",

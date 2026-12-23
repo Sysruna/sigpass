@@ -6,3 +6,6 @@
 - [manifest/sysruna-service.json](https://github.com/Sysruna/sigpass/blob/main/manifest/sysruna-service.json)
 - [schemas/contracts/contracts.lock.json](https://github.com/Sysruna/sigpass/blob/main/schemas/contracts/contracts.lock.json)
 - Homepage: https://www.sysruna.com
+
+## RFC-001 (v2) — v0.3.0
+- RFC-001 (v2) friend card verification (`POST /v1/friends/verify-card` supporting signed A2A JWS cards, Sysruna URNs, SSRF-guarded HTTPS URLs, and `sysruna://friend?...` QR payloads).

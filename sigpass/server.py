@@ -169,6 +169,9 @@ class SigpassHandler(BaseHTTPRequestHandler):
                 )
                 self._send(200, res)
                 return
+            if method == "POST" and path == "/v1/friends/verify-card":
+                self._send(200, self.server.svc.verify_friend_card(self._read_json()))
+                return
             if method == "POST" and path == "/v1/a2a/verify-card":
                 b = self._read_json()
                 self._send(200, self.server.svc.verify_remote_agent_card(dict(b.get("card") or b), public_jwk=b.get("publicJwk")))

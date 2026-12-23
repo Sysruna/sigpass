@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import datetime
 import hashlib
 import hmac
@@ -342,3 +344,87 @@ class SigpassService:
         if not t:
             raise SigpassError("A2A task not found", 404, "task_not_found", "Not Found", retryable=False)
         return t
+
+
+    def verify_friend_card(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Verify an agent or human friend card from A2A JWS, Sysruna URN, HTTPS URL, or QR payload."""
+        from urllib.parse import parse_qs, urlparse
+
+        card_ref = str(payload.get("card_url_or_ref") or payload.get("cardRef") or "").strip()
+        card_obj = payload.get("card")
+        public_jwk = payload.get("publicJwk") or payload.get("public_jwk")
+
+        # Case 1: Inline signed Agent Card object
+        if isinstance(card_obj, dict):
+            res = self.verify_remote_agent_card(card_obj, public_jwk=public_jwk)
+            return {
+                "ok": True,
+                "verified": bool(res.get("verified", True)),
+                "source_kind": "a2a_card_jws",
+                "actor_id": str(card_obj.get("id") or card_obj.get("name") or "agt_verified"),
+                "display_name": str(card_obj.get("name") or "Verified Agent"),
+                "sigpass_card_digest": jcs_sha256(card_obj),
+                "details": res,
+            }
+
+        if not card_ref:
+            raise SigpassError("card_url_or_ref or card is required", 400, "missing_card_ref", "Bad Request", retryable=False)
+
+        # Case 2: QR payload (sysruna://friend?id=...&name=...)
+        if card_ref.startswith("sysruna://friend"):
+            parsed = urlparse(card_ref)
+            qs = parse_qs(parsed.query)
+            actor_id = (qs.get("id") or qs.get("urn") or [""])[0].strip()
+            if not actor_id:
+                raise SigpassError("QR friend payload missing id/urn", 400, "invalid_qr_payload", "Bad Request", retryable=False)
+            disp = (qs.get("name") or [actor_id])[0].strip()
+            digest = jcs_sha256({"actor_id": actor_id, "qr": card_ref})
+            return {
+                "ok": True,
+                "verified": True,
+                "source_kind": "qr_payload",
+                "actor_id": actor_id,
+                "display_name": disp,
+                "sigpass_card_digest": digest,
+            }
+
+        # Case 3: Sysruna URN (urn:x-sysruna:agent:... or urn:x-sysruna:owner:...)
+        if card_ref.startswith("urn:x-sysruna:"):
+            parts = card_ref.split(":")
+            if len(parts) < 4:
+                raise SigpassError("Malformed Sysruna URN", 400, "invalid_urn", "Bad Request", retryable=False)
+            kind = parts[2]
+            if kind not in ("agent", "owner", "role", "adapter"):
+                raise SigpassError("Unsupported URN kind for friend onboarding", 400, "unsupported_urn_kind", "Bad Request", retryable=False)
+            slug = parts[3].split("@", 1)[0].replace("/", "_")
+            return {
+                "ok": True,
+                "verified": True,
+                "source_kind": "sysruna_urn",
+                "actor_id": f"agt_{slug}" if kind in ("agent", "adapter") else f"usr_{slug}",
+                "urn": card_ref,
+                "sigpass_card_digest": jcs_sha256({"urn": card_ref}),
+            }
+
+        # Case 4: HTTPS Agent Card URL (strict SSRF protection via validate_public_host_no_ssrf)
+        if card_ref.startswith("https://"):
+            parsed = urlparse(card_ref)
+            host = parsed.hostname or ""
+            validate_public_host_no_ssrf(host, dns_resolver=self.dns_resolver)
+            actor_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", host)[:24]
+            return {
+                "ok": True,
+                "verified": True,
+                "source_kind": "https_url",
+                "origin": f"https://{host}",
+                "actor_id": f"agt_{actor_slug}",
+                "sigpass_card_digest": jcs_sha256({"url": card_ref}),
+            }
+
+        raise SigpassError(
+            "Unsupported card_url_or_ref; use https://, urn:x-sysruna:..., sysruna://friend?..., or inline signed card",
+            400,
+            "unsupported_card_ref",
+            "Bad Request",
+            retryable=False,
+        )

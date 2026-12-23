@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sigpass"
-version = "0.2.2"
+version = "0.3.0"
 description = "Open agent identity, Poppy 1.0 pairwise unlinkable session, A2A v1.0.1 JWS Agent Card signer/verifier, and MCP 2026-07-28 OAuth 2.1 delegation bridge."
 readme = "README.md"
 license = { text = "Apache-2.0" }
