@@ -43,3 +43,7 @@ Licensed under the [Apache License 2.0](LICENSE).
 ## RFC-001 (v2) Compatibility (`v0.3.0`)
 
 RFC-001 (v2) friend card verification (`POST /v1/friends/verify-card` supporting signed A2A JWS cards, Sysruna URNs, SSRF-guarded HTTPS URLs, and `sysruna://friend?...` QR payloads).
+
+---
+
+Homepage: https://www.sysruna.com
