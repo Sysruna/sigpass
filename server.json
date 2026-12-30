@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sysruna/sigpass",
+  "title": "Sysruna sigpass",
+  "description": "Open agent identity, Poppy 1.0 pairwise unlinkable session, A2A v1.0.1 JWS Agent Card...",
+  "version": "0.3.0",
+  "websiteUrl": "https://www.sysruna.com/oss/sigpass",
+  "repository": {
+    "url": "https://github.com/Sysruna/sigpass",
+    "source": "github",
+    "id": "1507280128"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8797/mcp"
+    }
+  ]
+}
